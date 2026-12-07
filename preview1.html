@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DVLA Vehicle Enquiry</title>
+</head>
+<body>
+
+<script>
+(function () {
+
+    // =====================================
+    // API CONFIGURATION
+    // =====================================
+
+    const API_URL =
+        "https://uat.driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles";
+
+    const API_KEY = "HEtr1bAuLxfoR78kRcgHyNmE6rWPi0inPreg8zQZ"; // Replace with your actual API key
+
+
+    // =====================================
+    // CREATE STYLES
+    // =====================================
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            color: #222;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 20px;
+            text-transform: uppercase;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1565c0;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 14px;
+        }
+
+        #result {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+        }
+    `;
+
+    document.head.appendChild(style);
+
+
+    // =====================================
+    // CREATE HTML ELEMENTS AT RUNTIME
+    // =====================================
+
+    const container = document.createElement("div");
+    container.className = "container";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "DVLA Vehicle Enquiry";
+
+    const description = document.createElement("p");
+    description.className = "description";
+    description.textContent =
+        "Enter a UK vehicle registration number to retrieve vehicle details.";
+
+    const label = document.createElement("label");
+    label.textContent = "Vehicle Registration Number";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "e.g. AA19AAA";
+    input.maxLength = 10;
+    input.autocomplete = "off";
+
+    const button = document.createElement("button");
+    button.textContent = "Check Vehicle";
+
+    const status = document.createElement("div");
+    status.id = "status";
+
+    const result = document.createElement("pre");
+    result.id = "result";
+
+    container.append(
+        heading,
+        description,
+        label,
+        input,
+        button,
+        status,
+        result
+    );
+
+    document.body.appendChild(container);
+
+
+    // =====================================
+    // STATUS MESSAGE
+    // =====================================
+
+    function showStatus(message, type) {
+
+        status.style.display = "block";
+        status.textContent = message;
+
+        status.style.background =
+            type === "success" ? "#e5f5e9" :
+            type === "error" ? "#fde8e8" :
+            "#e8f1ff";
+
+        status.style.color =
+            type === "success" ? "#176b32" :
+            type === "error" ? "#b42318" :
+            "#174ea6";
+    }
+
+
+    // =====================================
+    // API REQUEST
+    // =====================================
+
+    async function getVehicleDetails() {
+
+        const registrationNumber =
+            input.value.trim().toUpperCase().replace(/\s+/g, "");
+
+        if (!registrationNumber) {
+            showStatus("Please enter a vehicle registration number.", "error");
+            input.focus();
+            return;
+        }
+
+        input.value = registrationNumber;
+
+        button.disabled = true;
+        button.textContent = "Fetching vehicle details...";
+
+        result.style.display = "none";
+
+        showStatus("Connecting to DVLA API. Please wait...", "loading");
+
+        console.log("DVLA API Request:", {
+            registrationNumber: registrationNumber,
+            endpoint: API_URL
+        });
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "x-api-key": API_KEY
+                },
+
+                body: JSON.stringify({
+                    registrationNumber: registrationNumber
+                })
+
+            });
+
+            const responseText = await response.text();
+
+            let data;
+
+            try {
+                data = JSON.parse(responseText);
+            } catch (parseError) {
+                data = { rawResponse: responseText };
+            }
+
+            console.log("DVLA API HTTP Status:", response.status);
+            console.log("DVLA API Response:", data);
+
+            result.style.display = "block";
+            result.textContent = JSON.stringify(data, null, 4);
+
+            if (!response.ok) {
+
+                console.error("DVLA API Error:", data);
+
+                showStatus(
+                    "API Error: HTTP " + response.status +
+                    " - Check the console for details.",
+                    "error"
+                );
+
+            } else {
+
+                showStatus(
+                    "Vehicle details fetched successfully!",
+                    "success"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error("DVLA Fetch Error:", error);
+
+            showStatus(
+                "Unable to fetch data. Check your internet connection, API access and browser CORS policy. See console for details.",
+                "error"
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Check Vehicle";
+
+        }
+    }
+
+
+    // =====================================
+    // EVENT LISTENERS
+    // =====================================
+
+    button.addEventListener("click", getVehicleDetails);
+
+    input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            getVehicleDetails();
+        }
+    });
+
+})();
+</script>
+
+</body>
+</html>
