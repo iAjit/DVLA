@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVLA Vehicle Lookup</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 300px;
+    height: 250px;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #111820;
+    color: #ffffff;
+}
+
+.banner {
+    position: relative;
+    width: 300px;
+    height: 250px;
+    padding: 15px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(45,164,139,.24), transparent 45%),
+        linear-gradient(145deg, #182631, #0c1219 75%);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.logo {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+.logo span {
+    color: #2da48b;
+}
+
+.tag {
+    font-size: 8px;
+    color: #9aabb5;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.heading {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 20px;
+    margin-bottom: 3px;
+}
+
+.subheading {
+    font-size: 10px;
+    color: #a9b6bf;
+    margin-bottom: 11px;
+}
+
+.input-label {
+    display: block;
+    font-size: 8px;
+    font-weight: bold;
+    color: #a9b6bf;
+    margin-bottom: 5px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.search-row {
+    display: flex;
+    gap: 6px;
+    height: 39px;
+}
+
+.plate {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    background: #f5c928;
+    border: 2px solid #ffffff;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+.plate-country {
+    width: 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background: #174a8b;
+    color: #fff;
+    font-size: 6px;
+    font-weight: bold;
+    letter-spacing: .3px;
+}
+
+.plate-country .stars {
+    font-size: 8px;
+    line-height: 10px;
+}
+
+.plate input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111111;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0 3px;
+}
+
+.plate input::placeholder {
+    color: rgba(0,0,0,.35);
+    font-size: 12px;
+}
+
+.search-btn {
+    width: 76px;
+    border: none;
+    border-radius: 5px;
+    background: #2da48b;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.search-btn:hover {
+    background: #238a75;
+}
+
+.search-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.message {
+    min-height: 15px;
+    margin-top: 5px;
+    font-size: 9px;
+    color: #a9b6bf;
+}
+
+.message.error {
+    color: #ff7777;
+}
+
+.message.success {
+    color: #61d6b2;
+}
+
+.result {
+    display: none;
+    margin-top: 7px;
+    padding: 9px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 6px;
+}
+
+.vehicle-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+}
+
+.vehicle-name {
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.vehicle-year {
+    font-size: 10px;
+    color: #c2d0d8;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+}
+
+.detail-label {
+    font-size: 7px;
+    color: #93a4ae;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 2px;
+}
+
+.detail-value {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffffff;
+    text-transform: capitalize;
+}
+
+.status-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.status {
+    flex: 1;
+    border-radius: 3px;
+    padding: 5px 4px;
+    background: rgba(255,255,255,.08);
+    font-size: 8px;
+    text-align: center;
+}
+
+.status strong {
+    display: block;
+    font-size: 9px;
+    margin-top: 2px;
+}
+
+.status.good strong {
+    color: #61d6b2;
+}
+
+.status.bad strong {
+    color: #ff8585;
+}
+
+.status.neutral strong {
+    color: #f5c928;
+}
+
+.footer {
+    position: absolute;
+    bottom: 8px;
+    left: 15px;
+    right: 15px;
+    display: flex;
+    justify-content: space-between;
+    color: #71828d;
+    font-size: 7px;
+}
+
+.loader {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 2px solid rgba(255,255,255,.25);
+    border-top-color: #2da48b;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 300px) {
+    .banner {
+        transform-origin: top left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="banner">
+
+    <div class="header">
+        <div class="logo">AUTO<span>CHECK</span></div>
+        <div class="tag">Vehicle information</div>
+    </div>
+
+    <div class="heading">Check any vehicle.</div>
+    <div class="subheading">Enter a UK registration number to get started.</div>
+
+    <label class="input-label" for="registration">
+        Vehicle registration
+    </label>
+
+    <div class="search-row">
+        <div class="plate">
+            <div class="plate-country">
+                <span class="stars">✦</span>
+                <span>GB</span>
+            </div>
+            <input
+                id="registration"
+                type="text"
+                maxlength="8"
+                placeholder="AB12 CDE"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Vehicle registration number"
+            >
+        </div>
+
+        <button class="search-btn" id="searchBtn" type="button">
+            SEARCH
+        </button>
+    </div>
+
+    <div class="message" id="message" aria-live="polite">
+        Enter a registration number to check.
+    </div>
+
+    <div class="result" id="result">
+
+        <div class="vehicle-title">
+            <div class="vehicle-name" id="vehicleName">Vehicle</div>
+            <div class="vehicle-year" id="vehicleYear"></div>
+        </div>
+
+        <div class="details">
+
+            <div>
+                <div class="detail-label">Colour</div>
+                <div class="detail-value" id="colour">-</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Fuel type</div>
+                <div class="detail-value" id="fuel">-</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Engine capacity</div>
+                <div class="detail-value" id="engine">-</div>
+            </div>
+
+            <div>
+                <div class="detail-label">First registered</div>
+                <div class="detail-value" id="registered">-</div>
+            </div>
+
+        </div>
+
+        <div class="status-row">
+
+            <div class="status neutral" id="motBox">
+                MOT
+                <strong id="motStatus">-</strong>
+            </div>
+
+            <div class="status neutral" id="taxBox">
+                TAX
+                <strong id="taxStatus">-</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Vehicle information lookup</span>
+        <span>Powered by DVLA API</span>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    // ----------------------------------------
+    // CONFIGURATION
+    // ----------------------------------------
+
+    const API_URL = "https://dvla.ajitpatil1983.workers.dev/";
+
+    const requestTimeout = 18000;
+
+    // ----------------------------------------
+    // DOM ELEMENTS
+    // ----------------------------------------
+
+    const registrationInput = document.getElementById("registration");
+    const searchBtn = document.getElementById("searchBtn");
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+
+    // ----------------------------------------
+    // HELPER FUNCTIONS
+    // ----------------------------------------
+
+    function setMessage(text, type) {
+        message.className = "message" + (type ? " " + type : "");
+        message.textContent = text;
+    }
+
+    function formatValue(value, fallback) {
+        if (value === null || value === undefined || value === "") {
+            return fallback || "-";
+        }
+
+        return String(value);
+    }
+
+    function formatDate(value) {
+        if (!value) return "-";
+
+        const parts = String(value).split("-");
+
+        if (parts.length === 3) {
+            return parts[1] + "/" + parts[0];
+        }
+
+        return value;
+    }
+
+    function setStatus(boxId, textId, value, positiveValue) {
+        const box = document.getElementById(boxId);
+        const text = document.getElementById(textId);
+
+        const statusValue = formatValue(value, "Unknown");
+        text.textContent = statusValue;
+
+        box.className = "status";
+
+        if (String(value).toLowerCase() === positiveValue.toLowerCase()) {
+            box.classList.add("good");
+        } else if (String(value).toLowerCase() === "unknown") {
+            box.classList.add("neutral");
+        } else {
+            box.classList.add("bad");
+        }
+    }
+
+    function showVehicle(data) {
+
+        document.getElementById("vehicleName").textContent =
+            formatValue(data.make, "Vehicle") +
+            (data.model ? " " + data.model : "");
+
+        document.getElementById("vehicleYear").textContent =
+            formatValue(data.yearOfManufacture, "");
+
+        document.getElementById("colour").textContent =
+            formatValue(data.colour);
+
+        document.getElementById("fuel").textContent =
+            formatValue(data.fuelType);
+
+        document.getElementById("engine").textContent =
+            data.engineCapacity
+                ? Number(data.engineCapacity).toLocaleString("en-GB") + " cc"
+                : "-";
+
+        document.getElementById("registered").textContent =
+            formatDate(data.monthOfFirstRegistration);
+
+        setStatus(
+            "motBox",
+            "motStatus",
+            data.motStatus,
+            "Valid"
+        );
+
+        setStatus(
+            "taxBox",
+            "taxStatus",
+            data.taxStatus,
+            "Taxed"
+        );
+
+        result.style.display = "block";
+    }
+
+    function getErrorMessage(statusCode, responseData) {
+
+        if (statusCode === 400) {
+            return "Invalid request. Please check the registration.";
+        }
+
+        if (statusCode === 403) {
+            return "API access denied. Please check API permissions.";
+        }
+
+        if (statusCode === 404) {
+            return "Vehicle registration not found.";
+        }
+
+        if (statusCode === 429) {
+            return "Too many requests. Please try again later.";
+        }
+
+        if (statusCode >= 500) {
+            return "DVLA service temporarily unavailable.";
+        }
+
+        if (responseData && responseData.message) {
+            return responseData.message;
+        }
+
+        return "Unable to retrieve vehicle information.";
+    }
+
+    // ----------------------------------------
+    // API LOOKUP
+    // ----------------------------------------
+
+    async function lookupVehicle() {
+
+        const registrationNumber = registrationInput.value
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, "");
+
+        if (!registrationNumber) {
+            setMessage("Please enter a registration number.", "error");
+            registrationInput.focus();
+            return;
+        }
+
+        if (!/^[A-Z0-9]{1,8}$/.test(registrationNumber)) {
+            setMessage("Please enter a valid registration format.", "error");
+            registrationInput.focus();
+            return;
+        }
+
+        // Update input formatting
+        registrationInput.value = registrationNumber;
+
+        // Reset previous result
+        result.style.display = "none";
+
+        // Loading state
+        searchBtn.disabled = true;
+        searchBtn.textContent = "WAIT...";
+
+        message.className = "message";
+        message.innerHTML = '<span class="loader"></span>Checking DVLA records...';
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(
+            () => controller.abort(),
+            requestTimeout
+        );
+
+        try {
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    registrationNumber: registrationNumber
+                }),
+                signal: controller.signal
+            });
+
+            const responseData = await response.json();
+
+            console.log("DVLA Worker HTTP Status:", response.status);
+            console.log("DVLA Response:", responseData);
+
+            // Worker wraps the DVLA result in data
+            if (
+                response.ok &&
+                responseData.success === true &&
+                responseData.data
+            ) {
+                showVehicle(responseData.data);
+
+                setMessage(
+                    "Vehicle information retrieved successfully.",
+                    "success"
+                );
+
+            } else {
+
+                result.style.display = "none";
+
+                setMessage(
+                    getErrorMessage(
+                        responseData.statusCode || response.status,
+                        responseData.data || responseData
+                    ),
+                    "error"
+                );
+            }
+
+        } catch (error) {
+
+            console.error("Vehicle lookup error:", error);
+
+            result.style.display = "none";
+
+            if (error.name === "AbortError") {
+                setMessage(
+                    "Request timed out. Please try again.",
+                    "error"
+                );
+            } else {
+                setMessage(
+                    "Connection error. Please check your internet or API endpoint.",
+                    "error"
+                );
+            }
+
+        } finally {
+
+            clearTimeout(timeoutId);
+
+            searchBtn.disabled = false;
+            searchBtn.textContent = "SEARCH";
+        }
+    }
+
+    // ----------------------------------------
+    // EVENT LISTENERS
+    // ----------------------------------------
+
+    searchBtn.addEventListener("click", lookupVehicle);
+
+    registrationInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            lookupVehicle();
+        }
+    });
+
+    registrationInput.addEventListener("input", function () {
+        this.value = this.value.toUpperCase();
+    });
+
+})();
+</script>
+
+</body>
+</html>
