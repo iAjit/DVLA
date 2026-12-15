@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DVLA Vehicle Check - 300x600</title>
+<title>DVLA Vehicle Lookup - 300x600</title>
 
 <style>
 * {
@@ -19,31 +19,33 @@ html, body {
     overflow: hidden;
     font-family: Arial, Helvetica, sans-serif;
     background: #ffffff;
-    color: #fff;
+    color: #17232d;
 }
 
 .banner {
     width: 300px;
     height: 600px;
-    padding: 17px;
+    padding: 18px;
     position: relative;
     overflow: hidden;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(45,164,139,.24), transparent 38%),
-        linear-gradient(150deg, #1a2935, #0c131a 72%);
+    background: #ffffff;
+    text-align: center;
 }
+
+/* HEADER */
 
 .header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .logo {
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 900;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
+    color: #17232d;
 }
 
 .logo span {
@@ -51,41 +53,46 @@ html, body {
 }
 
 .tag {
+    display: inline-block;
+    margin-top: 7px;
     font-size: 8px;
-    color: #a6b6c1;
-    letter-spacing: 1px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 20px;
-    padding: 5px 8px;
+    font-weight: bold;
+    letter-spacing: 1.3px;
+    color: #2da48b;
 }
 
+/* INTRO */
+
 .heading {
-    font-size: 27px;
+    font-size: 26px;
     font-weight: 900;
-    line-height: 30px;
+    line-height: 31px;
+    color: #17232d;
     margin-bottom: 7px;
 }
 
 .subheading {
     font-size: 11px;
     line-height: 16px;
-    color: #aab8c2;
-    margin-bottom: 18px;
+    color: #73818b;
+    margin-bottom: 20px;
 }
+
+/* REGISTRATION INPUT */
 
 .input-label {
     display: block;
     font-size: 9px;
-    font-weight: bold;
-    color: #aab8c2;
+    font-weight: 800;
+    color: #65747e;
     letter-spacing: 1px;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
 }
 
 .search-row {
     display: flex;
     height: 48px;
-    gap: 8px;
+    gap: 7px;
 }
 
 .plate {
@@ -93,8 +100,8 @@ html, body {
     flex: 1;
     min-width: 0;
     background: #f5c928;
-    border: 2px solid #fff;
-    border-radius: 6px;
+    border: 2px solid #202020;
+    border-radius: 5px;
     overflow: hidden;
 }
 
@@ -118,11 +125,12 @@ html, body {
 
 .plate input {
     width: 100%;
+    min-width: 0;
     border: 0;
     outline: none;
     background: transparent;
     text-align: center;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -131,15 +139,15 @@ html, body {
 }
 
 .plate input::placeholder {
-    font-size: 13px;
+    font-size: 12px;
     color: rgba(0,0,0,.4);
 }
 
 .search-btn {
-    width: 83px;
+    width: 82px;
     flex-shrink: 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: 5px;
     background: #2da48b;
     color: #fff;
     font-size: 10px;
@@ -153,84 +161,97 @@ html, body {
 }
 
 .message {
-    min-height: 28px;
-    padding-top: 9px;
+    min-height: 32px;
+    padding-top: 10px;
     font-size: 10px;
-    color: #9dabb5;
+    color: #78858e;
     line-height: 14px;
 }
 
 .message.error {
-    color: #ff8888;
+    color: #d94a4a;
 }
 
 .message.success {
-    color: #61d6b2;
+    color: #20896f;
 }
 
+/* RESULTS */
+
 .result {
-    display: none;
-    margin-top: 9px;
+    display: block;
+    margin-top: 7px;
     animation: appear .3s ease;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 @keyframes appear {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .vehicle-card {
-    border: 1px solid rgba(255,255,255,.13);
-    border-radius: 8px;
-    background: rgba(255,255,255,.055);
+    border: 1px solid #e3e9ec;
+    border-radius: 9px;
+    background: #f8fafb;
     padding: 13px;
-}
-
-.vehicle-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 5px;
-    margin-bottom: 5px;
+    text-align: center;
 }
 
 .vehicle-name {
-    font-size: 20px;
-    line-height: 24px;
+    font-size: 21px;
+    line-height: 25px;
     font-weight: 900;
+    color: #17232d;
     text-transform: uppercase;
     overflow-wrap: anywhere;
 }
 
 .found-badge {
-    flex-shrink: 0;
-    color: #61d6b2;
-    border: 1px solid rgba(97,214,178,.35);
-    background: rgba(45,164,139,.13);
+    display: inline-block;
+    margin-top: 5px;
+    color: #20896f;
+    background: #e5f5ef;
+    border: 1px solid #bce5d7;
     border-radius: 20px;
-    padding: 4px 7px;
+    padding: 4px 10px;
     font-size: 8px;
     font-weight: bold;
+    letter-spacing: .5px;
 }
 
 .vehicle-subtitle {
-    font-size: 10px;
-    color: #9eafb9;
-    margin-bottom: 14px;
+    font-size: 9px;
+    color: #87939c;
+    margin-top: 7px;
+    margin-bottom: 15px;
+    letter-spacing: .5px;
 }
 
 .section-title {
     color: #2da48b;
     font-size: 9px;
     font-weight: 900;
-    letter-spacing: 1.1px;
-    margin-bottom: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-align: center;
 }
 
-.details {
+.details,
+.extra-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 15px 10px;
+    gap: 14px 8px;
+    text-align: center;
 }
 
 .detail {
@@ -238,25 +259,27 @@ html, body {
 }
 
 .detail-label {
-    color: #91a2ad;
+    color: #87939c;
     font-size: 8px;
-    letter-spacing: .5px;
+    letter-spacing: .4px;
     text-transform: uppercase;
     margin-bottom: 4px;
 }
 
 .detail-value {
-    color: #fff;
+    color: #17232d;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     overflow-wrap: anywhere;
 }
 
 .separator {
     height: 1px;
-    background: rgba(255,255,255,.12);
-    margin: 17px 0;
+    background: #e1e7ea;
+    margin: 16px 0;
 }
+
+/* MOT AND TAX */
 
 .status-row {
     display: grid;
@@ -265,17 +288,18 @@ html, body {
 }
 
 .status-box {
-    padding: 11px 9px;
-    background: rgba(255,255,255,.06);
+    padding: 10px 5px;
+    background: #fff;
     border-radius: 6px;
-    border: 1px solid rgba(255,255,255,.1);
+    border: 1px solid #e2e8eb;
 }
 
 .status-label {
     font-size: 8px;
-    color: #9cabb5;
-    letter-spacing: .8px;
+    color: #82909a;
+    letter-spacing: .7px;
     margin-bottom: 6px;
+    font-weight: bold;
 }
 
 .status-value {
@@ -285,55 +309,53 @@ html, body {
 }
 
 .status-box.good {
-    border-color: rgba(97,214,178,.3);
+    border-color: #bce5d7;
+    background: #f0faf6;
 }
 
 .status-box.good .status-value {
-    color: #61d6b2;
+    color: #20896f;
 }
 
 .status-box.bad {
-    border-color: rgba(255,133,133,.3);
+    border-color: #f2cccc;
+    background: #fff5f5;
 }
 
 .status-box.bad .status-value {
-    color: #ff8585;
+    color: #d94a4a;
 }
 
 .status-box.neutral .status-value {
-    color: #f5c928;
+    color: #a17c13;
 }
 
-.extra-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 13px 10px;
-}
+/* FOOTER */
 
 .footer {
     position: absolute;
-    bottom: 13px;
-    left: 17px;
-    right: 17px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255,255,255,.12);
+    bottom: 12px;
+    left: 18px;
+    right: 18px;
+    padding-top: 9px;
+    border-top: 1px solid #e6ebed;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    color: #82929d;
-    font-size: 8px;
+    color: #94a0a8;
+    font-size: 7px;
 }
 
 .footer strong {
     color: #2da48b;
-    letter-spacing: .5px;
+    letter-spacing: .4px;
 }
 
 .loader {
     display: inline-block;
     width: 11px;
     height: 11px;
-    border: 2px solid rgba(255,255,255,.25);
+    border: 2px solid #dce9e5;
     border-top-color: #2da48b;
     border-radius: 50%;
     animation: spin .7s linear infinite;
@@ -344,10 +366,6 @@ html, body {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
-
-[hidden] {
-    display: none !important;
-}
 </style>
 </head>
 
@@ -356,14 +374,16 @@ html, body {
 <div class="banner">
 
     <div class="header">
-        <div class="logo">AUTO<span>CHECK</span></div>
-        <div class="tag">DVLA VEHICLE LOOKUP</div>
+        <div>
+            <div class="logo">AUTO<span>CHECK</span></div>
+            <div class="tag">DVLA VEHICLE LOOKUP</div>
+        </div>
     </div>
 
     <div class="heading">Know your vehicle.</div>
 
     <div class="subheading">
-        Get vehicle information using its UK registration number.
+        Discover vehicle information using its UK registration number.
     </div>
 
     <label class="input-label" for="registration">
@@ -405,13 +425,12 @@ html, body {
 
         <div class="vehicle-card">
 
-            <div class="vehicle-top">
-                <div class="vehicle-name" id="vehicleName">-</div>
-                <div class="found-badge">FOUND</div>
-            </div>
+            <div class="vehicle-name" id="vehicleName">-</div>
+
+            <div class="found-badge">✓ VEHICLE FOUND</div>
 
             <div class="vehicle-subtitle" id="vehicleRegistration">
-                VEHICLE REGISTRATION
+                REGISTRATION
             </div>
 
             <div class="section-title">VEHICLE INFORMATION</div>
@@ -511,25 +530,25 @@ html, body {
 (function () {
     "use strict";
 
-    // ---------------------------------------
+    // -----------------------------------
     // CONFIGURATION
-    // ---------------------------------------
+    // -----------------------------------
 
     const API_URL = "https://dvla.ajitpatil1983.workers.dev/";
     const REQUEST_TIMEOUT = 18000;
 
-    // ---------------------------------------
-    // DOM ELEMENTS
-    // ---------------------------------------
+    // -----------------------------------
+    // ELEMENTS
+    // -----------------------------------
 
     const registrationInput = document.getElementById("registration");
     const searchBtn = document.getElementById("searchBtn");
     const message = document.getElementById("message");
     const result = document.getElementById("result");
 
-    // ---------------------------------------
+    // -----------------------------------
     // HELPERS
-    // ---------------------------------------
+    // -----------------------------------
 
     function valueOrDash(value) {
         if (value === null || value === undefined || value === "") {
@@ -602,9 +621,9 @@ html, body {
         }
     }
 
-    // ---------------------------------------
+    // -----------------------------------
     // DISPLAY VEHICLE DATA
-    // ---------------------------------------
+    // -----------------------------------
 
     function showVehicle(data, registrationNumber) {
 
@@ -623,72 +642,43 @@ html, body {
         );
 
         setText("wheelplan", data.wheelplan);
-        setText("export", data.markedForExport === true
-            ? "Yes"
-            : data.markedForExport === false
-                ? "No"
-                : "-"
+
+        setText(
+            "export",
+            data.markedForExport === true
+                ? "Yes"
+                : data.markedForExport === false
+                    ? "No"
+                    : "-"
         );
 
-        setStatus(
-            "motBox",
-            "motStatus",
-            data.motStatus,
-            "Valid"
-        );
-
-        setStatus(
-            "taxBox",
-            "taxStatus",
-            data.taxStatus,
-            "Taxed"
-        );
+        setStatus("motBox", "motStatus", data.motStatus, "Valid");
+        setStatus("taxBox", "taxStatus", data.taxStatus, "Taxed");
 
         setText(
             "registered",
             formatRegistrationDate(data.monthOfFirstRegistration)
         );
 
-        setText(
-            "v5c",
-            formatDate(data.dateOfLastV5CIssued)
-        );
-
-        setText(
-            "taxDue",
-            formatDate(data.taxDueDate)
-        );
-
+        setText("v5c", formatDate(data.dateOfLastV5CIssued));
+        setText("taxDue", formatDate(data.taxDueDate));
         setText("regNumber", registrationNumber);
 
+        // IMPORTANT: Reveal result panel
         result.hidden = false;
     }
 
-    // ---------------------------------------
+    // -----------------------------------
     // ERROR HANDLING
-    // ---------------------------------------
+    // -----------------------------------
 
     function getErrorMessage(statusCode, responseData) {
 
-        if (statusCode === 400) {
-            return "Invalid request. Please check the registration.";
-        }
-
-        if (statusCode === 403) {
-            return "API access denied. Please check API permissions.";
-        }
-
-        if (statusCode === 404) {
-            return "Vehicle registration not found.";
-        }
-
-        if (statusCode === 429) {
-            return "Too many requests. Please try again later.";
-        }
-
-        if (statusCode >= 500) {
-            return "DVLA service temporarily unavailable.";
-        }
+        if (statusCode === 400) return "Invalid vehicle registration.";
+        if (statusCode === 403) return "API access denied.";
+        if (statusCode === 404) return "Vehicle registration not found.";
+        if (statusCode === 429) return "Too many requests. Try again later.";
+        if (statusCode >= 500) return "DVLA service temporarily unavailable.";
 
         if (responseData && responseData.message) {
             return responseData.message;
@@ -697,9 +687,9 @@ html, body {
         return "Unable to retrieve vehicle information.";
     }
 
-    // ---------------------------------------
+    // -----------------------------------
     // API LOOKUP
-    // ---------------------------------------
+    // -----------------------------------
 
     async function lookupVehicle() {
 
@@ -709,19 +699,13 @@ html, body {
             .replace(/\s+/g, "");
 
         if (!registrationNumber) {
-            setMessage(
-                "Please enter a vehicle registration number.",
-                "error"
-            );
+            setMessage("Please enter a registration number.", "error");
             registrationInput.focus();
             return;
         }
 
         if (!/^[A-Z0-9]{1,8}$/.test(registrationNumber)) {
-            setMessage(
-                "Please enter a valid registration format.",
-                "error"
-            );
+            setMessage("Please enter a valid registration format.", "error");
             registrationInput.focus();
             return;
         }
@@ -795,10 +779,7 @@ html, body {
             result.hidden = true;
 
             if (error.name === "AbortError") {
-                setMessage(
-                    "Request timed out. Please try again.",
-                    "error"
-                );
+                setMessage("Request timed out. Please try again.", "error");
             } else {
                 setMessage(
                     "Connection error. Please check your internet connection.",
@@ -815,9 +796,9 @@ html, body {
         }
     }
 
-    // ---------------------------------------
+    // -----------------------------------
     // EVENT LISTENERS
-    // ---------------------------------------
+    // -----------------------------------
 
     searchBtn.addEventListener("click", lookupVehicle);
 
